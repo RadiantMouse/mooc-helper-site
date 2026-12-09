@@ -117,6 +117,17 @@
                background: linear-gradient(90deg,#f59e0b,#ef4444); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 2px; }
   .pay-qr { width: 230px; display: block; margin: 4px auto 14px; border-radius: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.4); }
   .pay-tip { font-size: 14px; color: var(--sub); }
+  .claim-zone { margin-top: 14px; }
+  .claim-btn { font-size: 16.5px; font-weight: 800; padding: 14px 30px; border: 0; border-radius: 14px; cursor: pointer;
+               background: linear-gradient(90deg,#34d399,#10b981); color: #05261a; box-shadow: 0 10px 26px rgba(16,185,129,.35); transition: transform .15s, box-shadow .15s; }
+  .claim-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(16,185,129,.45); }
+  .claim-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+  .claim-spin { margin-top: 14px; font-size: 14.5px; color: var(--sub); display: flex; align-items: center; justify-content: center; gap: 9px; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid rgba(139,123,255,.3); border-top-color: #8b7bff; animation: rot .8s linear infinite; display: inline-block; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .claim-out { margin-top: 16px; padding: 16px 18px; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; background: rgba(16,185,129,.08); font-size: 14px; line-height: 1.75; word-break: break-all; }
+  .claim-out .k { font-size: 15.5px; font-weight: 800; letter-spacing: .04em; margin: 4px 0; }
+  .claim-out.err { border-color: rgba(248,113,113,.5); background: rgba(239,68,68,.08); }
 
   /* ── FAQ ── */
   .faq { max-width: 760px; margin: 0 auto; }
@@ -218,7 +229,12 @@
       <li>✅ 用完可优惠续费，售后秒回</li>
     </ul>
     <img class="pay-qr" src="pay-qr.jpg" alt="微信扫码付款 19.9 元">
-    <div class="pay-tip">微信扫码直付 ¥19.9 → 凭付款截图领取密钥</div>
+    <div class="pay-tip">微信扫码直付 ¥19.9 → 付款后点下方按钮，自动发钥匙</div>
+    <div class="claim-zone">
+      <button id="claimBtn" class="claim-btn" type="button">✅ 我已付款 · 领取密钥</button>
+      <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> 正在核对账单… 请稍候</div>
+      <div id="claimOut" class="claim-out" hidden></div>
+    </div>
   </div></div>
 </div></section>
 
@@ -242,6 +258,29 @@
   document.getElementById('y').textContent = new Date().getFullYear();
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  const CLAIM_API = 'https://mooc-key-claim-iirzcxubth.cn-hangzhou.fcapp.run';
+  const cb = document.getElementById('claimBtn'), cs = document.getElementById('claimSpin'), co = document.getElementById('claimOut');
+  cb.addEventListener('click', async () => {
+    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out';
+    await new Promise((r) => setTimeout(r, 5000));
+    try {
+      const r = await fetch(CLAIM_API + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const d = await r.json();
+      if (r.ok && d.key) {
+        co.hidden = false;
+        co.innerHTML = '🎉 领取成功！你的密钥：<div class="k">' + d.key + '</div>填到课程页右下角悬浮面板的「密钥」框即可解锁 AI 代答。<button id="copyKey" class="claim-btn" style="font-size:13.5px;padding:9px 18px;margin-top:10px">📋 复制密钥</button><div style="font-size:12.5px;color:var(--sub);margin-top:8px">请妥善保存，仅此一份（编号 #' + d.no + '）</div>';
+        document.getElementById('copyKey').addEventListener('click', function () { navigator.clipboard.writeText(d.key); this.textContent = '✓ 已复制'; });
+        cb.textContent = '🎉 已领取'; cs.hidden = true; return;
+      }
+      co.hidden = false; co.className = 'claim-out err'; co.textContent = d.msg || '领取失败，请稍后再试或联系店主';
+      cb.disabled = false; cb.textContent = '🔄 再试一次';
+    } catch (e) {
+      co.hidden = false; co.className = 'claim-out err'; co.textContent = '网络打盹了，请再点一次';
+      cb.disabled = false;
+    }
+    cs.hidden = true;
+  });
 </script>
 </body>
 </html>
