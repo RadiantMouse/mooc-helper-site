@@ -151,15 +151,15 @@
   /* ── 滚动浮现 ── */
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.on { opacity: 1; transform: none; }
-/* ── 公告栏 ── */
-#ann { margin-top: 12px; }
+/* ── 公告弹窗 ── */
 #ann[hidden] { display: none; }
-.ann { position: relative; border: 1px solid rgba(126,224,242,.4); background: linear-gradient(90deg, rgba(126,224,242,.14), rgba(124,92,255,.12)); border-radius: 16px; padding: 14px 46px 14px 18px; }
-.ann .t { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.ann-mask { position: fixed; inset: 0; z-index: 9999; background: rgba(3,7,18,.62); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.ann { position: relative; max-width: 460px; width: 100%; background: var(--card); border: 1px solid rgba(126,224,242,.4); border-radius: 18px; padding: 22px 20px 18px; box-shadow: 0 24px 80px rgba(0,0,0,.55); max-height: 86vh; overflow: auto; }
+.ann .t { font-weight: 800; font-size: 16px; margin-bottom: 6px; padding-right: 24px; }
 .ann .b { font-size: 13px; color: var(--sub); line-height: 1.7; }
-.ann .x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; font-size: 12px; }
-.ann .upd { display: inline-block; margin: 10px 12px 0 0; padding: 8px 16px; border-radius: 10px; background: var(--grad); color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; }
-.ann details { display: inline-block; margin-top: 10px; }
+.ann .x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; font-size: 13px; }
+.ann .upd { display: block; text-align: center; margin: 14px 0 0; padding: 10px; border-radius: 10px; background: var(--grad); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
+.ann details { margin-top: 12px; }
 .ann summary { cursor: pointer; font-size: 13px; color: #7ee0f2; font-weight: 600; }
 .ann ol { margin: 8px 0 0 18px; padding: 0; font-size: 13px; color: var(--sub); line-height: 1.9; }
 .ann .tip { font-size: 12px; color: var(--sub); margin-top: 8px; }
@@ -169,7 +169,7 @@
 
 <div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 
-<div class="wrap"><div id="ann" hidden></div></div>
+<div id="ann" hidden></div>
 
 <nav><div class="wrap nav">
   <div class="logo">📚 <b>MOOC 刷课助手</b></div>
@@ -359,16 +359,18 @@
     const el = document.getElementById('ann');
     if (!el) return;
     const lis = a.how.map((s) => '<li>' + s + '</li>').join('');
-    el.innerHTML = '<div class="ann"><button class="x" type="button" aria-label="关闭公告">✕</button>' +
+    el.innerHTML = '<div class="ann-mask"><div class="ann"><button class="x" type="button" aria-label="关闭公告">✕</button>' +
       '<div class="t">' + a.title + '</div><div class="b">' + a.body + '</div>' +
       '<a class="upd" href="' + a.dl + '">⬇️ 下载最新版</a>' +
       '<details><summary>怎么更新？点这里看步骤</summary><ol>' + lis + '</ol>' +
-      '<p class="tip">💡 自查版本：edge://extensions 里「中国大学MOOC刷课助手」卡片上的数字就是版本号，低于 1.4.4 就按上面步骤更新。</p></details></div>';
+      '<p class="tip">💡 自查版本：edge://extensions 里「中国大学MOOC刷课助手」卡片上的数字就是版本号，低于 1.4.4 就按上面步骤更新。</p></div></div>';
     el.hidden = false;
-    el.querySelector('.x').addEventListener('click', () => {
+    const closeAnn = () => {
       el.hidden = true;
       try { localStorage.setItem('ann-' + a.id, '1'); } catch (e) {}
-    });
+    };
+    el.querySelector('.x').addEventListener('click', closeAnn);
+    el.querySelector('.ann-mask').addEventListener('click', (e) => { if (e.target.classList.contains('ann-mask')) closeAnn(); });
   })();
 </script>
 </body>
