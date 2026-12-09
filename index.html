@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOOC 刷课助手 · 挂机刷课，AI 代答</title>
+<meta name="description" content="中国大学MOOC 自动刷课浏览器插件：视频倍速、防暂停、文档翻页、测验弹窗题 AI 代答，三重答案保障。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+  :root {
+    --bg: #0a0f1e; --bg2: #0d1428; --card: rgba(255,255,255,.04);
+    --line: rgba(255,255,255,.09); --txt: #e8ecf6; --sub: #98a3bd;
+    --a1: #6d5cff; --a2: #22d3ee; --a3: #f472b6;
+    --grad: linear-gradient(100deg, #8b7bff 0%, #22d3ee 55%, #f472b6 110%);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--txt);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.7; overflow-x: hidden;
+  }
+  ::selection { background: rgba(109,92,255,.4); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── 极光背景 ── */
+  .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+  .aurora i { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .45; }
+  .a1 { width: 560px; height: 560px; background: var(--a1); top: -180px; left: -120px; animation: drift 16s ease-in-out infinite; }
+  .a2 { width: 460px; height: 460px; background: #0ea5b7; top: 8%; right: -160px; animation: drift 21s ease-in-out infinite reverse; }
+  .a3 { width: 380px; height: 380px; background: var(--a3); bottom: -160px; left: 30%; opacity: .28; animation: drift 26s ease-in-out infinite; }
+  @keyframes drift { 50% { transform: translate(60px, 40px) scale(1.12); } }
+
+  /* ── 导航 ── */
+  nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px);
+        background: rgba(10,15,30,.72); border-bottom: 1px solid var(--line); }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { font-weight: 800; font-size: 17px; letter-spacing: .5px; }
+  .logo b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav a { color: var(--sub); text-decoration: none; font-size: 14px; margin-left: 26px; transition: color .2s; }
+  .nav a:hover { color: var(--txt); }
+  .nav .cta { background: var(--grad); color: #fff; padding: 8px 18px; border-radius: 99px; font-weight: 600; margin-left: 26px; }
+  @media (max-width: 720px) { .nav a:not(.cta) { display: none; } }
+
+  /* ── Hero ── */
+  .hero { text-align: center; padding: 96px 0 64px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #b9c2d8;
+           border: 1px solid var(--line); background: var(--card); padding: 7px 16px; border-radius: 99px; }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; }
+  .hero h1 { font-size: clamp(38px, 7vw, 68px); font-weight: 900; line-height: 1.22; margin: 26px 0 18px; letter-spacing: 1px; }
+  .hero h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 17px; color: var(--sub); max-width: 640px; margin: 0 auto 36px; }
+  .btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn { text-decoration: none; font-weight: 700; font-size: 16px; padding: 14px 34px; border-radius: 99px; transition: transform .2s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-3px); }
+  .btn.primary { background: var(--grad); color: #fff; box-shadow: 0 8px 30px rgba(109,92,255,.45); }
+  .btn.ghost { border: 1px solid var(--line); color: var(--txt); background: var(--card); }
+  .hero .hint { margin-top: 18px; font-size: 13px; color: #6b7694; }
+
+  /* ── 数据条 ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 10px 0 70px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { text-align: center; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 22px 10px; }
+  .stat b { display: block; font-size: 30px; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { font-size: 13px; color: var(--sub); }
+
+  /* ── 通用区块 ── */
+  section { padding: 60px 0; }
+  .sec-title { text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 10px; letter-spacing: 1px; }
+  .sec-sub { text-align: center; color: var(--sub); font-size: 15px; margin-bottom: 44px; }
+
+  /* ── 功能 bento ── */
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .bento { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .bento { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 26px 24px;
+          transition: transform .25s, border-color .25s, background .25s; }
+  .card:hover { transform: translateY(-5px); border-color: rgba(139,123,255,.5); background: rgba(255,255,255,.06); }
+  .card .ico { font-size: 30px; }
+  .card h3 { font-size: 17px; margin: 12px 0 6px; }
+  .card p { font-size: 14px; color: var(--sub); }
+
+  /* ── 答案链路 ── */
+  .pipeline { display: flex; align-items: stretch; justify-content: center; gap: 0; flex-wrap: wrap; }
+  .node { flex: 1; min-width: 150px; max-width: 220px; text-align: center; border: 1px solid var(--line);
+          background: var(--card); border-radius: 16px; padding: 22px 12px; position: relative; }
+  .node .n { font-size: 26px; }
+  .node b { display: block; margin-top: 8px; font-size: 15px; }
+  .node span { font-size: 12.5px; color: var(--sub); }
+  .arrow { align-self: center; color: #4c5774; font-size: 22px; padding: 0 10px; }
+  .pipeline-note { text-align: center; color: var(--sub); font-size: 13px; margin-top: 22px; }
+  .pipeline-note code { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 6px; }
+
+  /* ── 安装三步 ── */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 28px 24px; position: relative; overflow: hidden; }
+  .step .num { position: absolute; top: -18px; right: 8px; font-size: 96px; font-weight: 900;
+               background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; }
+  .step h3 { font-size: 18px; margin-bottom: 8px; }
+  .step p { font-size: 14px; color: var(--sub); }
+  .step code { background: rgba(255,255,255,.09); padding: 2px 8px; border-radius: 6px; font-size: 13px; color: #7ee0f2; word-break: break-all; }
+  .install-note { text-align: center; color: var(--sub); font-size: 13.5px; margin-top: 24px; }
+
+  /* ── 购买 ── */
+  .buy { display: flex; justify-content: center; }
+  .price { text-align: center; border: 1px solid rgba(139,123,255,.4); border-radius: 22px; padding: 42px 56px;
+           background: linear-gradient(180deg, rgba(109,92,255,.12), rgba(34,211,238,.05)); position: relative; }
+  .price::before { content: ""; position: absolute; inset: -1px; border-radius: 23px; padding: 1px;
+                   background: var(--grad); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+                   -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: .6; }
+  .price .amount { font-size: 62px; font-weight: 900; }
+  .price .amount small { font-size: 20px; color: var(--sub); font-weight: 500; }
+  .price ul { list-style: none; margin: 20px 0 26px; color: var(--sub); font-size: 14.5px; }
+  .price li { margin: 7px 0; }
+  .price .wechat { font-size: 15px; color: var(--txt); background: rgba(255,255,255,.08);
+                   border: 1px dashed rgba(255,255,255,.25); border-radius: 10px; padding: 10px 18px; display: inline-block; }
+
+  /* ── FAQ ── */
+  .faq { max-width: 760px; margin: 0 auto; }
+  details { border: 1px solid var(--line); background: var(--card); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  summary { cursor: pointer; padding: 18px 22px; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::after { content: "+"; font-size: 20px; color: var(--sub); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details .a { padding: 0 22px 18px; color: var(--sub); font-size: 14px; }
+
+  footer { border-top: 1px solid var(--line); padding: 34px 0; text-align: center; color: #6b7694; font-size: 13px; }
+
+  /* ── 滚动浮现 ── */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.on { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<nav><div class="wrap nav">
+  <div class="logo">📚 <b>MOOC 刷课助手</b></div>
+  <div>
+    <a href="#features">功能</a>
+    <a href="#pipeline">答案链路</a>
+    <a href="#install">安装</a>
+    <a href="#buy">购买密钥</a>
+    <a class="cta" href="https://shizhi-dist-2026.oss-cn-hangzhou.aliyuncs.com/mooc-helper-v1.4.3.zip" id="dl-top">下载插件</a>
+  </div>
+</div></nav>
+
+<header class="hero wrap">
+  <div class="badge"><span class="dot"></span> v1.4.3 · AI 搜题驱动 · 纯本地运行</div>
+  <h1>挂机刷 MOOC<br>答案<span>自己找上门</span></h1>
+  <p>视频倍速播放、防暂停、文档自动翻页，测验与弹窗题自动作答——标准答案、在线题库、AI 智能作答三重保障，越刷越聪明。</p>
+  <div class="btns">
+    <a class="btn primary" href="https://shizhi-dist-2026.oss-cn-hangzhou.aliyuncs.com/mooc-helper-v1.4.3.zip">⬇️ 免费下载插件</a>
+    <a class="btn ghost" href="#buy">购买密钥</a>
+  </div>
+  <div class="hint">支持 Edge / Chrome · 无需服务器 · 装上就能跑</div>
+</header>
+
+<div class="wrap stats">
+  <div class="stat reveal"><b>3</b><span>重答案保障</span></div>
+  <div class="stat reveal"><b>16x</b><span>最高播放倍速</span></div>
+  <div class="stat reveal"><b>2000+</b><span>本地题库缓存</span></div>
+  <div class="stat reveal"><b>≈3s</b><span>AI 作答响应</span></div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2 class="sec-title">它能替你干什么</h2>
+  <p class="sec-sub">装上插件，打开课程学习页，剩下的交给它</p>
+  <div class="bento">
+    <div class="card reveal"><div class="ico">⚡</div><h3>倍速播放</h3><p>1x 到 16x 全覆盖，一节课几十秒刷完，静音播放不吵人。</p></div>
+    <div class="card reveal"><div class="ico">🔕</div><h3>防挂机暂停</h3><p>自动处理弹窗与防走神检测，挂机一整天不掉线。</p></div>
+    <div class="card reveal"><div class="ico">⏭️</div><h3>自动连播</h3><p>播完自动跳下一节，整章整课连着刷，不用守在电脑前。</p></div>
+    <div class="card reveal"><div class="ico">📄</div><h3>文档自动翻页</h3><p>课件文档自动逐页阅读并按节奏停留，完成度轻松拉满。</p></div>
+    <div class="card reveal"><div class="ico">🎯</div><h3>测验弹窗题代答</h3><p>视频中途弹题、章节测验自动作答，三重答案来源稳准快。</p></div>
+    <div class="card reveal"><div class="ico">🧠</div><h3>本地题库沉淀</h3><p>答过的题自动存进浏览器本地题库，同题秒出答案，越用越快。</p></div>
+  </div>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <h2 class="sec-title">一道题的四重保险</h2>
+  <p class="sec-sub">不作答则已，作答必有出处</p>
+  <div class="pipeline reveal">
+    <div class="node"><div class="n">🎓</div><b>MOOC 标准答案</b><span>课程后端数据直接命中</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="n">🗄️</div><b>在线题库</b><span>运营者专属题库检索</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="n">🤖</div><b>AI 智能作答</b><span>大模型直连 · 秒级响应</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="n">🎲</div><b>启发式兜底</b><span>数据特征智能猜测</span></div>
+  </div>
+  <p class="pipeline-note">每一重都把答案写入 <code>本地题库缓存</code>，第二次遇到同题 0 成本秒答。</p>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2 class="sec-title">三步安装，开刷</h2>
+  <p class="sec-sub">全程约 1 分钟，无需任何技术基础</p>
+  <div class="steps">
+    <div class="step reveal"><div class="num">1</div><h3>下载并解压</h3><p>点击顶部「下载插件」，得到 zip 压缩包，<b>右键 → 全部解压缩</b>，得到一个文件夹。</p></div>
+    <div class="step reveal"><div class="num">2</div><h3>加载扩展</h3><p>Edge 地址栏输入 <code>edge://extensions</code>（Chrome 为 <code>chrome://extensions</code>），打开<b>「开发人员模式」</b>，点「加载解压缩的扩展」，选中解压出的文件夹。</p></div>
+    <div class="step reveal"><div class="num">3</div><h3>填密钥开刷</h3><p>打开课程学习页，点击工具栏 📚 图标勾选「启用自动刷课」，再在页面<b>右下角悬浮面板</b>填入购买到的<b>密钥</b>——开始挂机！</p></div>
+  </div>
+  <p class="install-note">💡 悬浮面板可实时调节倍速、静音、自动代答等开关；修改即时生效，刷新页面无需重装。</p>
+</div></section>
+
+<section id="buy"><div class="wrap">
+  <h2 class="sec-title">购买密钥</h2>
+  <p class="sec-sub">插件免费，密钥解锁 AI 自动代答</p>
+  <div class="buy"><div class="price reveal">
+    <div class="amount">¥20<small> / 把</small></div>
+    <ul>
+      <li>✅ AI 搜题无限作答（额度制，刷完课程绰绰有余）</li>
+      <li>✅ 专属题库通道 + 本地题库永久沉淀</li>
+      <li>✅ 全部功能解锁：倍速 / 防暂停 / 弹窗代答</li>
+      <li>✅ 用完可优惠续费，售后秒回</li>
+    </ul>
+    <div class="wechat">💬 微信购买：<b>【替换成你的微信号】</b></div>
+  </div></div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="sec-title">常见问题</h2>
+  <p class="sec-sub"></p>
+  <div class="faq">
+    <details><summary>安全吗？会不会封号？</summary><div class="a">插件纯本地运行，不采集任何个人信息，仅在你打开课程页时工作。建议倍速别拉太夸张、合理安排学习节奏。</div></details>
+    <details><summary>支持哪些浏览器？</summary><div class="a">Microsoft Edge 与 Chrome 均可（内核 Chromium 110+）。安装方式完全相同，把 <code>edge://extensions</code> 换成 <code>chrome://extensions</code> 即可。</div></details>
+    <details><summary>答案准确吗？</summary><div class="a">四重来源保障：优先命中课程后端标准答案，其次运营者题库，再由 AI 大模型作答，最后启发式兜底。同题第二次访问直接秒答，准确率持续沉淀。</div></details>
+    <details><summary>密钥怎么用？用完了怎么办？</summary><div class="a">购买后把密钥填进课程页右下角悬浮面板的「密钥」框即可。AI 额度刷完可联系店主优惠续费。</div></details>
+    <details><summary>没填密钥能用吗？</summary><div class="a">可以！倍速播放、防暂停、文档翻页等功能完全免费；填入密钥后解锁 AI 自动代答。</div></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  仅供学习交流，请合理安排使用 · <a href="https://github.com/RadiantMouse" style="color:#8b9ab8">GitHub</a> · © <span id="y">2026</span> MOOC 刷课助手
+</div></footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
