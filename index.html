@@ -231,9 +231,9 @@
       <li>✅ 用完可优惠续费，售后秒回</li>
     </ul>
     <img class="pay-qr" src="pay-qr.jpg" alt="微信扫码付款 19.9 元">
-    <div class="pay-tip">微信扫码直付 ¥19.9 → 付款后点下方按钮，自动发钥匙</div>
+    <div class="pay-tip">微信扫码直付 ¥19.9 → 付款后截图，点下方按钮上传，自动发钥匙</div>
     <div class="claim-zone">
-      <button id="claimBtn" class="claim-btn" type="button">✅ 我已付款 · 领取密钥</button>
+      <button id="claimBtn" class="claim-btn" type="button">📤 上传付款截图 · 领取密钥</button><input type="file" id="claimFile" accept="image/*" hidden>
       <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> 正在核对账单… 请稍候</div>
       <div id="claimOut" class="claim-out" hidden></div>
     </div>
@@ -263,11 +263,24 @@
 
   const CLAIM_API = 'https://mooc-key-claim-iirzcxubth.cn-hangzhou.fcapp.run';
   const cb = document.getElementById('claimBtn'), cs = document.getElementById('claimSpin'), co = document.getElementById('claimOut');
-  cb.addEventListener('click', async () => {
+  const cf = document.getElementById('claimFile');
+  const compress = (file) => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      try {
+        const k = Math.min(1, 1000 / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', .72));
+      } catch (e) { rej(e); }
+    }; im.onerror = rej; im.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+  const doClaim = async (dataURL) => {
     cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out';
-    await new Promise((r) => setTimeout(r, 5000));
+    await new Promise((r) => setTimeout(r, 3000));
     try {
-      const r = await fetch(CLAIM_API + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+      const r = await fetch(CLAIM_API + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ img: dataURL }) });
       const d = await r.json();
       if (r.ok && d.key) {
         co.hidden = false;
@@ -282,6 +295,16 @@
       cb.disabled = false;
     }
     cs.hidden = true;
+  };
+  cb.addEventListener('click', () => { if (!cb.disabled) cf.click(); });
+  cf.addEventListener('change', async () => {
+    const f = cf.files && cf.files[0]; cf.value = '';
+    if (!f) return;
+    let dataURL;
+    try { dataURL = await compress(f); } catch (e) {
+      dataURL = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); });
+    }
+    doClaim(dataURL);
   });
 </script>
 </body>
