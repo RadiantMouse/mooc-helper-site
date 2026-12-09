@@ -18,10 +18,10 @@ git push -u origin main
 ## 二、阿里云 OSS（插件 zip 下载走国内）
 
 1. 登录阿里云控制台 → 对象存储 OSS → 桶 **shuakechajian**
-2. 上传 `D:/weyoung/icourse163-mooc-helper-v1.4.3.zip`，上传时**改名为** `mooc-helper-v1.4.3.zip`
+2. 上传 `D:/weyoung/icourse163-icourse163-mooc-helper-v1.4.3.zip`，上传时**改名为** `icourse163-mooc-helper-v1.4.3.zip`
 3. 上传后进文件详情 → 「设置 ACL」→ **公共读**
 4. 对象 URL 应为：
-   `https://shuakechajian.oss-cn-hangzhou.aliyuncs.com/mooc-helper-v1.4.3.zip`
+   `https://shuakechajian.oss-cn-hangzhou.aliyuncs.com/icourse163-icourse163-mooc-helper-v1.4.3.zip`
 5. 浏览器打开该 URL 能直接下载 zip = 成功（介绍页里的下载按钮已指向它）
 
 ## 三、以后发新版本
