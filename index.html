@@ -104,6 +104,13 @@
 
   .step-shot { width: 100%; border-radius: 12px; margin-top: 14px; border: 1px solid var(--line); display: block; }
 
+  .contact-card { display: flex; align-items: center; gap: 28px; justify-content: center; max-width: 640px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 34px; }
+  .wx-qr { width: 170px; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .wx-txt { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .wx-txt b { font-size: 19px; color: #e8ecf7; }
+  .wx-txt span { font-size: 14px; color: var(--sub); line-height: 1.8; }
+  @media (max-width: 560px) { .contact-card { flex-direction: column; } .wx-txt { text-align: center; } }
+
   /* ── 购买 ── */
   .buy { display: flex; justify-content: center; }
   .price { text-align: center; border: 1px solid rgba(139,123,255,.4); border-radius: 22px; padding: 42px 56px;
