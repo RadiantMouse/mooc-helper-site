@@ -151,11 +151,25 @@
   /* ── 滚动浮现 ── */
   .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.on { opacity: 1; transform: none; }
+/* ── 公告栏 ── */
+#ann { margin-top: 12px; }
+#ann[hidden] { display: none; }
+.ann { position: relative; border: 1px solid rgba(126,224,242,.4); background: linear-gradient(90deg, rgba(126,224,242,.14), rgba(124,92,255,.12)); border-radius: 16px; padding: 14px 46px 14px 18px; }
+.ann .t { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.ann .b { font-size: 13px; color: var(--sub); line-height: 1.7; }
+.ann .x { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--sub); cursor: pointer; font-size: 12px; }
+.ann .upd { display: inline-block; margin: 10px 12px 0 0; padding: 8px 16px; border-radius: 10px; background: var(--grad); color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; }
+.ann details { display: inline-block; margin-top: 10px; }
+.ann summary { cursor: pointer; font-size: 13px; color: #7ee0f2; font-weight: 600; }
+.ann ol { margin: 8px 0 0 18px; padding: 0; font-size: 13px; color: var(--sub); line-height: 1.9; }
+.ann .tip { font-size: 12px; color: var(--sub); margin-top: 8px; }
 </style>
 </head>
 <body>
 
 <div class="aurora"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<div class="wrap"><div id="ann" hidden></div></div>
 
 <nav><div class="wrap nav">
   <div class="logo">📚 <b>MOOC 刷课助手</b></div>
@@ -322,6 +336,40 @@
     }
     doClaim(dataURL);
   });
+  // ---------- 公告（发新公告：数组头部加一条、id 换新即重新弹出；关闭状态按 id 记忆） ----------
+  const ANNOUNCEMENTS = [
+    {
+      id: 'v144',
+      date: '2026-12-09',
+      title: '🎉 v1.4.4 发布：新增「我的课程」一键选课 —— 老用户请更新',
+      body: '面板新增「📚 我的课程 · 选课跳转」：自动识别账号内的在学课程，点选即自动跳转并开刷；同时修复了「面板重建失败」报错。',
+      how: [
+        '点页面任意「下载插件」按钮，下载 v1.4.4 压缩包',
+        '右键 → 全部解压缩，覆盖原来的插件文件夹',
+        '打开 edge://extensions，找到「中国大学MOOC刷课助手」，点「重新加载」',
+        '刷新课程学习页，面板出现「📚 我的课程」绿色按钮即更新成功'
+      ],
+      dl: 'https://shuakechajian.oss-cn-hangzhou.aliyuncs.com/icourse163-mooc-helper-v1.4.4.zip'
+    }
+  ];
+  (function renderAnn() {
+    const a = ANNOUNCEMENTS[0];
+    if (!a) return;
+    try { if (localStorage.getItem('ann-' + a.id) === '1') return; } catch (e) {}
+    const el = document.getElementById('ann');
+    if (!el) return;
+    const lis = a.how.map((s) => '<li>' + s + '</li>').join('');
+    el.innerHTML = '<div class="ann"><button class="x" type="button" aria-label="关闭公告">✕</button>' +
+      '<div class="t">' + a.title + '</div><div class="b">' + a.body + '</div>' +
+      '<a class="upd" href="' + a.dl + '">⬇️ 下载最新版</a>' +
+      '<details><summary>怎么更新？点这里看步骤</summary><ol>' + lis + '</ol>' +
+      '<p class="tip">💡 自查版本：edge://extensions 里「中国大学MOOC刷课助手」卡片上的数字就是版本号，低于 1.4.4 就按上面步骤更新。</p></details></div>';
+    el.hidden = false;
+    el.querySelector('.x').addEventListener('click', () => {
+      el.hidden = true;
+      try { localStorage.setItem('ann-' + a.id, '1'); } catch (e) {}
+    });
+  })();
 </script>
 </body>
 </html>
