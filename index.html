@@ -260,7 +260,7 @@
       <button id="claimBtn" class="claim-btn" type="button">📤 上传付款截图 · 领取密钥</button><input type="file" id="claimFile" accept="image/*" hidden>
       <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> <span id="claimSpinTxt">正在核对账单…</span> 请稍候</div>
       <div id="claimOut" class="claim-out" hidden></div>
-      <div id="contactBox" class="contact-box" hidden><p>核对没过？微信扫码加店主，发付款截图人工处理 👇</p><img src="contact-qr.jpg" alt="店主微信"></div>
+      <div id="contactBox" class="contact-box" hidden><p>核对没过？微信扫码加店主，发付款截图人工处理 👇</p><img src="wx-contact.jpg" alt="店主微信"></div>
     </div>
   </div></div>
 </div></section>
@@ -323,7 +323,7 @@
         cb.textContent = '🎉 已领取'; cs.hidden = true; return;
       }
       co.hidden = false; co.className = 'claim-out err'; co.textContent = d.msg || '领取失败，请稍后再试或联系店主';
-      if ((d.msg || '').indexOf('核对未通过') > -1) { const pi = new Image(); pi.onload = () => { cbx.hidden = false; }; pi.src = 'contact-qr.jpg'; }
+      if ((d.msg || '').indexOf('核对未通过') > -1) { const pi = new Image(); pi.onload = () => { cbx.hidden = false; }; pi.src = 'wx-contact.jpg'; }
       cb.disabled = false; cb.textContent = '🔄 再试一次';
     } catch (e) {
       co.hidden = false; co.className = 'claim-out err'; co.textContent = '网络打盹了，请再点一次';
