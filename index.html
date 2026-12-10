@@ -92,17 +92,17 @@
   .pipeline-note code { background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 6px; }
 
   /* ── 安装三步 ── */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
   @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
   .step { border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 28px 24px; position: relative; overflow: hidden; }
-  .step .num { position: absolute; top: -18px; right: 8px; font-size: 96px; font-weight: 900;
-               background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .22; }
-  .step h3 { font-size: 18px; margin-bottom: 8px; }
-  .step p { font-size: 14px; color: var(--sub); }
+  .step .num { position: absolute; top: -14px; right: 4px; font-size: 78px; font-weight: 900;
+               background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .12; pointer-events: none; user-select: none; }
+  .step h3 { font-size: 18px; margin-bottom: 8px; position: relative; }
+  .step p { font-size: 14px; color: var(--sub); position: relative; }
   .step code { background: rgba(255,255,255,.09); padding: 2px 8px; border-radius: 6px; font-size: 13px; color: #7ee0f2; word-break: break-all; }
   .install-note { text-align: center; color: var(--sub); font-size: 13.5px; margin-top: 24px; }
 
-  .step-shot { width: 100%; border-radius: 12px; margin-top: 14px; border: 1px solid var(--line); display: block; }
+  .step-shot { width: 100%; border-radius: 12px; margin-top: 14px; border: 1px solid var(--line); display: block; background: #fff; }
 
   .contact-card { display: flex; align-items: center; gap: 28px; justify-content: center; max-width: 640px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px 34px; }
   .wx-qr { width: 170px; border-radius: 14px; border: 1px solid var(--line); display: block; }
