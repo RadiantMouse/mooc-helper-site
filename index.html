@@ -255,7 +255,7 @@
     <div class="pay-tip">微信扫码直付 ¥19.9 → 付款后截图，点下方按钮上传，自动发钥匙</div>
     <div class="claim-zone">
       <button id="claimBtn" class="claim-btn" type="button">📤 上传付款截图 · 领取密钥</button><input type="file" id="claimFile" accept="image/*" hidden>
-      <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> 正在核对账单… 请稍候</div>
+      <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> <span id="claimSpinTxt">正在核对账单…</span> 请稍候</div>
       <div id="claimOut" class="claim-out" hidden></div>
     </div>
   </div></div>
@@ -293,6 +293,7 @@
 
   const CLAIM_API = 'https://mooc-key-claim-iirzcxubth.cn-hangzhou.fcapp.run';
   const cb = document.getElementById('claimBtn'), cs = document.getElementById('claimSpin'), co = document.getElementById('claimOut');
+  const cst = document.getElementById('claimSpinTxt');
   const cf = document.getElementById('claimFile');
   const compress = (file) => new Promise((res, rej) => {
     const fr = new FileReader();
@@ -307,7 +308,7 @@
     fr.onerror = rej; fr.readAsDataURL(file);
   });
   const doClaim = async (dataURL) => {
-    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out';
+    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out'; if (cst) cst.textContent = '正在核对账单…';
     try {
       const r = await fetch(CLAIM_API + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ img: dataURL }) });
       const d = await r.json();
@@ -329,6 +330,7 @@
   cf.addEventListener('change', async () => {
     const f = cf.files && cf.files[0]; cf.value = '';
     if (!f) return;
+    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out'; if (cst) cst.textContent = '正在压缩截图…';
     let dataURL;
     try { dataURL = await compress(f); } catch (e) {
       dataURL = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); });
