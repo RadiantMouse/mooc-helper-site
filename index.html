@@ -137,6 +137,9 @@
   .claim-out { margin-top: 16px; padding: 16px 18px; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; background: rgba(16,185,129,.08); font-size: 14px; line-height: 1.75; word-break: break-all; }
   .claim-out .k { font-size: 15.5px; font-weight: 800; letter-spacing: .04em; margin: 4px 0; }
   .claim-out.err { border-color: rgba(248,113,113,.5); background: rgba(239,68,68,.08); }
+  .contact-box { margin-top: 12px; text-align: center; }
+  .contact-box img { width: 170px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+  .contact-box p { font-size: 13px; color: var(--sub); margin: 0 0 8px; }
 
   /* ── FAQ ── */
   .faq { max-width: 760px; margin: 0 auto; }
@@ -257,6 +260,7 @@
       <button id="claimBtn" class="claim-btn" type="button">📤 上传付款截图 · 领取密钥</button><input type="file" id="claimFile" accept="image/*" hidden>
       <div id="claimSpin" class="claim-spin" hidden><span class="spin"></span> <span id="claimSpinTxt">正在核对账单…</span> 请稍候</div>
       <div id="claimOut" class="claim-out" hidden></div>
+      <div id="contactBox" class="contact-box" hidden><p>核对没过？微信扫码加店主，发付款截图人工处理 👇</p><img src="contact-qr.jpg" alt="店主微信"></div>
     </div>
   </div></div>
 </div></section>
@@ -293,7 +297,7 @@
 
   const CLAIM_API = 'https://mooc-key-claim-iirzcxubth.cn-hangzhou.fcapp.run';
   const cb = document.getElementById('claimBtn'), cs = document.getElementById('claimSpin'), co = document.getElementById('claimOut');
-  const cst = document.getElementById('claimSpinTxt');
+  const cst = document.getElementById('claimSpinTxt'), cbx = document.getElementById('contactBox');
   const cf = document.getElementById('claimFile');
   const compress = (file) => new Promise((res, rej) => {
     const fr = new FileReader();
@@ -319,6 +323,7 @@
         cb.textContent = '🎉 已领取'; cs.hidden = true; return;
       }
       co.hidden = false; co.className = 'claim-out err'; co.textContent = d.msg || '领取失败，请稍后再试或联系店主';
+      if ((d.msg || '').indexOf('核对未通过') > -1) { const pi = new Image(); pi.onload = () => { cbx.hidden = false; }; pi.src = 'contact-qr.jpg'; }
       cb.disabled = false; cb.textContent = '🔄 再试一次';
     } catch (e) {
       co.hidden = false; co.className = 'claim-out err'; co.textContent = '网络打盹了，请再点一次';
@@ -330,7 +335,7 @@
   cf.addEventListener('change', async () => {
     const f = cf.files && cf.files[0]; cf.value = '';
     if (!f) return;
-    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out'; if (cst) cst.textContent = '正在压缩截图…';
+    cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out'; cbx.hidden = true; if (cst) cst.textContent = '正在压缩截图…';
     let dataURL;
     try { dataURL = await compress(f); } catch (e) {
       dataURL = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f); });
