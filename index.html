@@ -308,7 +308,6 @@
   });
   const doClaim = async (dataURL) => {
     cb.disabled = true; cs.hidden = false; co.hidden = true; co.className = 'claim-out';
-    await new Promise((r) => setTimeout(r, 3000));
     try {
       const r = await fetch(CLAIM_API + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ img: dataURL }) });
       const d = await r.json();
