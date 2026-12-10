@@ -145,6 +145,12 @@
   .ai-ease p { font-size: 13.5px; color: var(--sub); line-height: 1.7; margin: 0 0 12px; }
   .ai-ease button { cursor: pointer; border: 0; border-radius: 999px; padding: 11px 22px; font-size: 14px; font-weight: 700; color: #05261a; background: linear-gradient(135deg, #34d399, #10b981); box-shadow: 0 8px 22px rgba(16,185,129,.35); }
   .ai-ease button:active { transform: translateY(1px); }
+  .ai-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 14px; }
+  .ai-shots figure { margin: 0; }
+  .ai-shots figure.wide { grid-column: 1 / -1; }
+  .ai-shots img { width: 100%; display: block; border-radius: 10px; border: 1px solid rgba(148,163,184,.35); background: #fff; }
+  .ai-shots figcaption { font-size: 12px; color: var(--sub); text-align: center; margin-top: 5px; }
+  .ai-shots-note { font-size: 12.5px; color: var(--sub); margin: 10px 0 0; }
 
   /* ── FAQ ── */
   .faq { max-width: 760px; margin: 0 auto; }
@@ -247,8 +253,15 @@
   <p class="install-note">💡 悬浮面板可实时调节倍速、静音、自动代答等开关；修改即时生效，刷新页面无需重装。</p>
   <div class="ai-ease reveal">
     <div class="ai-ease-head">🤖 嫌麻烦？让你的 AI 助手替你装</div>
-    <p>复制下面这段话，发给你电脑上的 AI 助手（DeepSeek Harness、豆包电脑版、AutoGLM 等都行）：能操作浏览器的会全程代劳；只会跑命令的也会帮你下载解压好，再一步步教你点。最后一步密钥你自己填。</p>
+    <p>复制下面这段话，发给你电脑上的 AI 助手——<b>豆包电脑版、WorkBuddy、DeepSeek Harness、AutoGLM、Kimi</b> 这类都行：能操作浏览器的会全程代劳；只会跑命令的也会帮你下载解压好，再一步步教你点。最后一步密钥你自己填。</p>
     <button id="aiCopy" type="button">📋 一键复制 AI 安装指令</button>
+    <div class="ai-shots">
+      <figure class="wide"><img src="shots/ai-edge-bar.png" alt="Edge 地址栏" loading="lazy"><figcaption>① 地址栏输入 <code>edge://extensions</code></figcaption></figure>
+      <figure><img src="shots/ai-edge-menu.png" alt="管理扩展菜单" loading="lazy"><figcaption>② 右上角 ⋯ → 扩展 → 管理扩展</figcaption></figure>
+      <figure><img src="shots/ai-edge-dev.png" alt="开发人员模式开关" loading="lazy"><figcaption>③ 打开「开发人员模式」</figcaption></figure>
+      <figure class="wide"><img src="shots/ai-edge-load.png" alt="加载解压缩的扩展按钮" loading="lazy"><figcaption>④ 点「加载解压缩的扩展」，选解压出的文件夹</figcaption></figure>
+    </div>
+    <p class="ai-shots-note">🔖 这 4 张对照图也是给你 AI 的参考卡——让它照着图核对每一步。</p>
   </div>
 </div></section>
 
