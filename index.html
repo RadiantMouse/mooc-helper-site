@@ -140,6 +140,14 @@
   .contact-box { margin-top: 12px; text-align: center; }
   .contact-box img { width: 170px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
   .contact-box p { font-size: 13px; color: var(--sub); margin: 0 0 8px; }
+    .concierge { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border: 1px solid rgba(52,211,153,.45); background: linear-gradient(135deg, rgba(52,211,153,.13), rgba(16,185,129,.04)); border-radius: 18px; padding: 18px 22px; margin-bottom: 20px; }
+    .concierge .c-info { display: flex; align-items: center; gap: 14px; }
+    .concierge .c-ico { flex: none; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg,#34d399,#10b981); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 8px 22px rgba(16,185,129,.35); }
+    .concierge h3 { font-size: 17px; margin-bottom: 3px; }
+    .concierge p { font-size: 13.5px; color: var(--sub); margin: 0; }
+    .concierge .c-free { font-size: 11px; font-weight: 800; color: #05261a; background: linear-gradient(135deg,#34d399,#10b981); border-radius: 999px; padding: 2px 9px; vertical-align: 2px; }
+    .concierge button { flex: none; cursor: pointer; border: 0; border-radius: 999px; padding: 11px 20px; font-size: 14px; font-weight: 700; color: #05261a; background: linear-gradient(135deg,#34d399,#10b981); box-shadow: 0 8px 22px rgba(16,185,129,.3); transition: transform .15s; }
+    .concierge button:hover { transform: translateY(-1px); }
   .ai-ease { margin-top: 22px; border: 1px dashed rgba(148,163,184,.45); border-radius: 16px; padding: 18px 20px; background: rgba(148,163,184,.06); text-align: left; }
   .ai-ease-head { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
   .ai-ease p { font-size: 13.5px; color: var(--sub); line-height: 1.7; margin: 0 0 12px; }
@@ -247,6 +255,16 @@
 <section id="install"><div class="wrap">
   <h2 class="sec-title">三步安装，开刷</h2>
   <p class="sec-sub">全程约 1 分钟，无需任何技术基础</p>
+  <div class="concierge reveal">
+    <div class="c-info">
+      <div class="c-ico">🤝</div>
+      <div>
+        <h3>懒得动手？我们帮你装 <span class="c-free">免费</span></h3>
+        <p>加店主 QQ <b>2634993897</b>，发送「<b>帮装</b>」——分身秒回安装包＋保姆级步骤；卡住真人远程接手，装好为止。</p>
+      </div>
+    </div>
+    <button id="qqCopy" type="button">📋 复制 QQ 号</button>
+  </div>
   <div class="steps">
     <div class="step reveal"><div class="num">1</div><h3>下载并解压</h3><p>点击顶部「下载插件」，得到 zip 压缩包，<b>右键 → 全部解压缩</b>，得到一个文件夹。</p><img class="step-shot" src="shots/step1.png" alt="步骤1示意：下载并解压"></div>
     <div class="step reveal"><div class="num">2</div><h3>加载扩展</h3><p>点浏览器右上角 🧩 → <b>管理扩展</b>（或地址栏输入 <code>edge://extensions</code>），先打开 <b>① 开发人员模式</b>，再点 <b>② 加载解压缩的扩展</b>，选中解压出的文件夹。（Chrome 为 <code>chrome://extensions</code>，操作相同）</p><img class="step-shot" src="shots/edge-step2a.png" alt="Edge 工具栏 → 扩展 → 管理扩展"><img class="step-shot" src="shots/edge-step2b.png" alt="打开开发人员模式①，点加载解压缩的扩展②"></div>
@@ -349,6 +367,15 @@
     psBtn.textContent = ok3 ? '✓ 已复制，去 PowerShell 粘贴执行' : '❌ 复制失败，请手动截图';
     setTimeout(() => { psBtn.textContent = '🧾 复制安装命令（不用 AI）'; }, 2600);
   });
+  const qqBtn = document.getElementById('qqCopy');
+  qqBtn.addEventListener('click', async () => {
+    let okQ = false;
+    try { await navigator.clipboard.writeText('2634993897'); okQ = true; } catch (e) {}
+    if (!okQ) { const ta = document.createElement('textarea'); ta.value = '2634993897'; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { okQ = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+    qqBtn.textContent = okQ ? '✓ 已复制，去 QQ 加好友发「帮装」' : '❌ 复制失败，手输 QQ：2634993897';
+    setTimeout(() => { qqBtn.textContent = '📋 复制 QQ 号'; }, 2600);
+  });
+
   const cf = document.getElementById('claimFile');
   const compress = (file) => new Promise((res, rej) => {
     const fr = new FileReader();
