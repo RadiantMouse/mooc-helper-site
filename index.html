@@ -260,7 +260,7 @@
       <div class="c-ico">🤝</div>
       <div>
         <h3>懒得动手？我们帮你装 <span class="c-free">免费</span></h3>
-        <p>加店主 QQ <b>2634993897</b>，发送「<b>帮装</b>」——分身秒回安装包＋保姆级步骤；卡住真人远程接手，装好为止。</p>
+        <p>加客服 QQ <b>3453613473</b>，发送「<b>帮装</b>」——客服分身秒回安装包＋保姆级步骤；卡住真人远程接手，装好为止。</p>
       </div>
     </div>
     <button id="qqCopy" type="button">📋 复制 QQ 号</button>
@@ -370,9 +370,9 @@
   const qqBtn = document.getElementById('qqCopy');
   qqBtn.addEventListener('click', async () => {
     let okQ = false;
-    try { await navigator.clipboard.writeText('2634993897'); okQ = true; } catch (e) {}
-    if (!okQ) { const ta = document.createElement('textarea'); ta.value = '2634993897'; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { okQ = document.execCommand('copy'); } catch (e) {} ta.remove(); }
-    qqBtn.textContent = okQ ? '✓ 已复制，去 QQ 加好友发「帮装」' : '❌ 复制失败，手输 QQ：2634993897';
+    try { await navigator.clipboard.writeText('3453613473'); okQ = true; } catch (e) {}
+    if (!okQ) { const ta = document.createElement('textarea'); ta.value = '3453613473'; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { okQ = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+    qqBtn.textContent = okQ ? '✓ 已复制，去 QQ 加客服发「帮装」' : '❌ 复制失败，手输 QQ：3453613473';
     setTimeout(() => { qqBtn.textContent = '📋 复制 QQ 号'; }, 2600);
   });
 
